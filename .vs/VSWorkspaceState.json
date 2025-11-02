@@ -1,0 +1,13 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\build\\assets",
+    "\\src",
+    "\\src\\components",
+    "\\src\\components\\figma",
+    "\\src\\guidelines",
+    "\\src\\styles"
+  ],
+  "SelectedNode": "\\src\\components\\Settings.tsx",
+  "PreviewInSolutionExplorer": false
+}

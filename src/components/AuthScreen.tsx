@@ -31,20 +31,41 @@ export function AuthScreen({ onLogin }: AuthScreenProps) {
     return () => clearTimeout(timer);
   }, []);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    onLogin({
-      email: formData.email,
-      name: isLogin ? undefined : formData.fullName
+const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+  setIsLoading(true);
+
+  try {
+    // Llamada al endpoint del backend
+    const response = await fetch(isLogin ? '/Login' : '/Register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: formData.email,
+        password: formData.password,
+        fullName: formData.fullName
+      })
     });
-    
+
+    const data = await response.json();
+
+    if (data.success) {
+      // Si el backend responde correctamente
+      onLogin({
+        email: formData.email,
+        name: data.name || formData.fullName
+      });
+    } else {
+      // Mostrar mensaje de error si el backend lo envía
+      alert(data.error || 'Error al iniciar sesión');
+    }
+  } catch (error) {
+    console.error('Error al conectar con el backend:', error);
+    alert('Error al conectar con el servidor.');
+  } finally {
     setIsLoading(false);
-  };
+  }
+};
 
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -228,7 +249,7 @@ export function AuthScreen({ onLogin }: AuthScreenProps) {
                 </button>
               </motion.div>
             )}
-
+         
             <Button 
               type="submit" 
               className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-medium transition-all duration-150 hover:scale-105 active:scale-95 hover:shadow-lg"
